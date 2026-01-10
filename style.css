@@ -1,0 +1,89 @@
+:root {
+    --item-width: 150px; 
+    --item-height: 220px;
+    --radius: 200px; 
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; touch-action: none; }
+
+body {
+    background: #000;
+    height: 100vh; width: 100vw;
+    overflow: hidden;
+    display: flex; justify-content: center; align-items: center;
+    perspective: 1200px; 
+}
+
+.container {
+    position: absolute;
+    top: 50%; 
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: var(--item-width);
+    height: var(--item-height);
+    transform-style: preserve-3d;
+}
+
+.scene {
+    position: relative;
+    width: var(--item-width);
+    height: var(--item-height);
+    transform-style: preserve-3d;
+}
+
+.carousel {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+
+.item {
+    position: absolute;
+    width: var(--item-width);
+    height: var(--item-height);
+    transform-style: preserve-3d;
+    transform: rotateY(calc((var(--i) - 1) * 72deg)) translateZ(var(--radius));
+    /* গ্লিচ বন্ধ করার জন্য ট্রানজিশন টাইম এবং টাইমিং ফাংশন আপডেট */
+    transition: filter 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+    will-change: transform, filter;
+}
+
+.face {
+    position: absolute; width: 100%; height: 100%;
+    backface-visibility: hidden;
+    border-radius: 40px 40px 4px 4px;
+    border: 4px solid #fff;
+    outline: 2px solid gold;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.9);
+    overflow: hidden;
+    background: #111;
+}
+
+.face img {
+    width: 100%; height: 100%; object-fit: cover;
+    pointer-events: none;
+}
+
+.front { transform: rotateY(0deg); }
+.back { transform: rotateY(180deg); }
+
+/* জুম অবস্থায় পেছনের ছবি সুধু হালকা অন্ধকার হবে */
+body.is-zoomed .item:not(.active-card) {
+    filter: brightness(0.35) blur(2px);
+}
+
+/* জুম দিলে সব ছবি সামান্য বড় হবে (১.২ থেকে কমিয়ে ১.০৮ করা হয়েছে) */
+body.is-zoomed .item {
+    transform: rotateY(calc((var(--i) - 1) * 72deg)) translateZ(var(--radius)) scale(1.08);
+}
+
+.active-card {
+    filter: brightness(1.1) !important;
+    z-index: 100;
+}
+
+@media (max-width: 768px) {
+    :root { --item-width: 110px; --item-height: 160px; --radius: 140px; }
+}
